@@ -1,0 +1,55 @@
+function Dnew = IncCond(Vpv,Ipv,Vo,Io,D)
+
+% Incremental Conductance MPPT
+
+dV = Vpv - Vo;
+dI = Ipv - Io;
+
+step = 0.0005;      % MPPT step size
+eps  = 1e-6;        % Tolerance
+
+Dnew = D;
+
+if abs(dV) < eps
+
+    if abs(dI) < eps
+        % At MPP
+        Dnew = D;
+
+    elseif dI > 0
+        % Left of MPP
+        Dnew = D - step;
+
+    else
+        % Right of MPP
+        Dnew = D + step;
+    end
+
+else
+
+    IncCond = dI/dV;
+    Cond    = -Ipv/Vpv;
+
+    if abs(IncCond - Cond) < eps
+        % At MPP
+        Dnew = D;
+
+    elseif IncCond > Cond
+        % Left of MPP
+        Dnew = D - step;
+
+    else
+        % Right of MPP
+        Dnew = D + step;
+    end
+
+end
+
+% Limit duty cycle
+if Dnew > 0.95
+    Dnew = 0.95;
+elseif Dnew < 0.05
+    Dnew = 0.05;
+end
+
+end
